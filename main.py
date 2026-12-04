@@ -8,6 +8,7 @@ medium cards, 23 numbered briefs and a DATE CHECK box); main.py copies
 the committed file to the output directory the harness requests.
 """
 
+import hashlib
 import os
 import shutil
 from pathlib import Path
@@ -20,7 +21,10 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     dest = out_dir / "entry.png"
     shutil.copyfile(src, dest)
-    print(f"entry.png written: {dest} ({dest.stat().st_size} bytes)")
+    digest = hashlib.sha256(dest.read_bytes()).hexdigest()
+    if digest != hashlib.sha256(src.read_bytes()).hexdigest():
+        raise SystemExit("copy mismatch: output differs from entry.png")
+    print(f"entry.png written: {dest} ({dest.stat().st_size} bytes, sha256 {digest})")
 
 
 if __name__ == "__main__":
